@@ -135,7 +135,7 @@ def figura_comando(tabela):
     referencias = ("Equação 1", "Di Pasquo (2021)")
     unidades = tabela[~tabela["unidade"].isin(referencias)]
     nominal = pulso_nominal(ALVOS)
-    fig, (ea, eb) = plt.subplots(2, 1, figsize=(6.3, 5.0), sharex=True, layout=&quot;constrained&quot;,
+    fig, (ea, eb) = plt.subplots(2, 1, figsize=(6.3, 5.0), sharex=True, layout="constrained",
                                  gridspec_kw={"height_ratios": (3, 2)})
     for (_, linha), cor, marca in zip(unidades.iterrows(), CORES, MARCADORES):
         pulsos = np.array([linha[f"u({alvo})"] for alvo in ALVOS], float)
