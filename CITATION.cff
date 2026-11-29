@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Se usar estas rotinas, cite como abaixo."
+title: "BancadaDidatica_Carlos: rotinas em Arduino e em Python da bancada didática do manipulador planar flexível"
+type: software
+authors:
+  - family-names: "Santos Júnior"
+    given-names: "Carlos José de Lima dos"
+    affiliation: "Universidade Federal de Pernambuco"
+repository-code: "https://github.com/carlosjljr/BancadaDidatica_Carlos"
+date-released: "2026-11-28"
+keywords:
+  - "servo motor SG90"
+  - "manipulador planar flexível"
+  - "Arduino"
+  - "Tracker"
