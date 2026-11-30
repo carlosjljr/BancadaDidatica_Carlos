@@ -5,7 +5,8 @@
 #
 # Dados: as seis passadas de cada limite e de cada marca (0, 90 e 180
 # graus) das seis unidades SG90, em microssegundos, anotadas a mao e
-# conferidas com o registro da porta serial.
+# conferidas com o registro da porta serial, em duas montagens: com o
+# braco de fabrica (DADOS) e com o extensor novo do MEE10 (DADOS_NOVO).
 #
 # Para cada unidade:
 #   1) estatisticas de cada item (media inteira, minimo, maximo, desvio
@@ -13,6 +14,8 @@
 #   2) reta theta = a*u + b ajustada por minimos quadrados as 18 marcas;
 #   3) funcao de comando u = u0 + theta/a, com u0 = -b/a, e o pulso que
 #      a unidade exige em 0, 45, 90, 135 e 180 graus.
+# A comparacao entre as montagens traz, por unidade, a diferenca das
+# medias dos limites e das marcas e a funcao de comando com o extensor novo.
 # A figura traz (a) esses pulsos, com o mapa nominal da biblioteca Servo
 # (544 us para 0 grau e 2400 us para 180 graus) e o de Di Pasquo (2021),
 # e (b) a diferenca de cada unidade para o mapa nominal, em us.
@@ -25,7 +28,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-DADOS = {
+DADOS = {                           # braço de fábrica
     "SG01": {"LI": [415, 420, 415, 415, 425, 425], "LS": [2560, 2565, 2570, 2565, 2570, 2570],
              0: [595, 595, 590, 605, 590, 595], 90: [1545, 1555, 1555, 1545, 1550, 1540],
              180: [2525, 2535, 2520, 2535, 2540, 2535]},
@@ -44,6 +47,26 @@ DADOS = {
     "SG06": {"LI": [350] * 6, "LS": [2620, 2630, 2625, 2620, 2620, 2620],
              0: [430, 425, 425, 435, 430, 425], 90: [1445, 1440, 1445, 1445, 1435, 1440],
              180: [2450, 2455, 2455, 2470, 2445, 2450]},
+}
+DADOS_NOVO = {                      # extensor novo do MEE10 no lugar do braço de fábrica
+    "SG01": {"LI": [420] * 6, "LS": [2565, 2570, 2570, 2570, 2570, 2570],
+             0: [540, 540, 530, 540, 540, 540], 90: [1490, 1485, 1490, 1480, 1485, 1485],
+             180: [2460, 2455, 2455, 2460, 2460, 2460]},
+    "SG02": {"LI": [415, 420, 420, 420, 420, 420], "LS": [2565] * 6,
+             0: [535, 525, 520, 520, 520, 520], 90: [1475, 1470, 1485, 1490, 1495, 1490],
+             180: [2465] * 6},
+    "SG03": {"LI": [355, 360, 360, 360, 355, 355], "LS": [2630] * 6,
+             0: [540, 535, 545, 540, 540, 540], 90: [1510, 1495, 1495, 1500, 1495, 1495],
+             180: [2520, 2505, 2510, 2510, 2510, 2510]},
+    "SG04": {"LI": [415, 420, 420, 415, 420, 420], "LS": [2570] * 6,
+             0: [570, 575, 570, 575, 575, 575], 90: [1500, 1505, 1505, 1500, 1500, 1500],
+             180: [2470, 2465, 2470, 2470, 2470, 2470]},
+    "SG05": {"LI": [415] * 6, "LS": [2570] * 6,
+             0: [515, 520, 525, 515, 520, 520], 90: [1480, 1485, 1485, 1485, 1485, 1485],
+             180: [2445, 2435, 2445, 2445, 2445, 2445]},
+    "SG06": {"LI": [355, 350, 350, 355, 355, 355], "LS": [2640, 2635, 2635, 2635, 2635, 2635],
+             0: [510, 505, 505, 505, 510, 505], 90: [1500, 1505, 1500, 1500, 1500, 1500],
+             180: [2495, 2485, 2495, 2500, 2495, 2495]},
 }
 ALVOS = (0, 45, 90, 135, 180)
 U_MIN, U_MAX = 544.0, 2400.0                 # mapa nominal da biblioteca Servo
@@ -78,10 +101,10 @@ def pulso_di_pasquo(theta):
 
 
 
-def estatisticas():
-    """Tabela 5: estatisticas de cada item de cada unidade."""
+def estatisticas(dados=DADOS):
+    """Tabelas 5 e 6: estatisticas de cada item de cada unidade."""
     linhas = []
-    for unidade, itens in DADOS.items():
+    for unidade, itens in dados.items():
         for item in ("LI", 0, 90, 180, "LS"):
             v = np.asarray(itens[item], float)
             media = v.mean()
@@ -105,10 +128,10 @@ def ajustar_reta(itens):
 
 
 
-def funcoes_de_comando():
-    """Tabela 6: reta de cada unidade e pulso exigido nos cinco alvos."""
+def funcoes_de_comando(dados=DADOS):
+    """Tabela 7: reta de cada unidade e pulso exigido nos cinco alvos."""
     linhas = []
-    for unidade, itens in DADOS.items():
+    for unidade, itens in dados.items():
         a, b = ajustar_reta(itens)
         u0 = -b / a
         linha = {"unidade": unidade, "a": a, "b": b, "u0": u0, "us_por_grau": 1 / a}
@@ -124,6 +147,36 @@ def funcoes_de_comando():
             ref[f"u({alvo})"] = int(np.floor(func(alvo) + 0.5))
         linhas.append(ref)
     return pd.DataFrame(linhas)
+
+
+
+
+def comparar_extensores():
+    """Tabela 8: extensor novo menos braco de fabrica, por unidade, e funcao com o extensor novo."""
+    linhas = []
+    for unidade in DADOS:
+        fab, novo = DADOS[unidade], DADOS_NOVO[unidade]
+        a_fab, _ = ajustar_reta(fab)
+        a_novo, b_novo = ajustar_reta(novo)
+        dif = {item: np.mean(novo[item]) - np.mean(fab[item]) for item in ("LI", "LS", 0, 90, 180)}
+        linhas.append({"unidade": unidade,
+                       **{f"d_{item}" if isinstance(item, str) else f"d_{item}°": int(np.floor(v + 0.5))
+                          for item, v in dif.items()},
+                       "d_medio_graus": round(a_fab * np.mean([dif[0], dif[90], dif[180]]), 1),
+                       "u0_novo": int(np.floor(-b_novo / a_novo + 0.5)),
+                       "us_por_grau_novo": round(1 / a_novo, 2),
+                       "variacao_ganho_pct": round(100 * (a_novo - a_fab) / a_fab, 1)})
+    return pd.DataFrame(linhas)
+
+
+
+
+def dispersao_entre_unidades(dados):
+    """Diferenca entre a maior e a menor unidade nas marcas medias e em u0 [us]."""
+    medias = np.array([[np.mean(it[k]) for k in (0, 90, 180)] for it in dados.values()])
+    u0 = np.array([-b / a for a, b in (ajustar_reta(it) for it in dados.values())])
+    return {**{f"{k}°": int(round(v)) for k, v in zip((0, 90, 180), medias.max(0) - medias.min(0))},
+            "u0": round(float(u0.max() - u0.min()), 1)}
 
 
 
@@ -197,8 +250,11 @@ def executar_ensaio3():
 
 
     estat = estatisticas()
-    print("=== TABELA 5: ESTATISTICAS POR ITEM [us] ===")
+    print("=== TABELA 5: ESTATISTICAS POR ITEM, BRACO DE FABRICA [us] ===")
     print(estat.to_string(index=False))
+    estat_novo = estatisticas(DADOS_NOVO)
+    print("\n=== TABELA 6: ESTATISTICAS POR ITEM, EXTENSOR NOVO [us] ===")
+    print(estat_novo.to_string(index=False))
 
 
     comando = funcoes_de_comando()
@@ -207,7 +263,7 @@ def executar_ensaio3():
     vista["b"] = vista["b"].round(2)
     vista["u0"] = vista["u0"].round(1)
     vista["us_por_grau"] = vista["us_por_grau"].round(2)
-    print("\n=== TABELA 6: FUNCAO DE COMANDO u = u0 + theta/a E PULSOS [us] ===")
+    print("\n=== TABELA 7: FUNCAO DE COMANDO u = u0 + theta/a E PULSOS [us] ===")
     print(vista.to_string(index=False))
 
 
@@ -225,10 +281,19 @@ def executar_ensaio3():
             print(f"  {linha['unidade']}: " + ", ".join(f"{v:.1f}" for v in atingido))
 
 
+    comparacao = comparar_extensores()
+    print("\n=== TABELA 8: EXTENSOR NOVO MENOS BRACO DE FABRICA [us] E FUNCAO COM O EXTENSOR NOVO ===")
+    print(comparacao.to_string(index=False))
+    for nome, dados in (("braço de fábrica", DADOS), ("extensor novo", DADOS_NOVO)):
+        print(f"Diferença entre a maior e a menor unidade, {nome} [us]:", dispersao_entre_unidades(dados))
+
+
     salvar(figura_comando(comando), "ensaio3_funcao_de_comando")
-    for nome, tabela in (("ensaio3_estatisticas", estat), ("ensaio3_funcao_de_comando", comando)):
+    for nome, tabela in (("ensaio3_estatisticas", estat), ("ensaio3_estatisticas_extensor_novo", estat_novo),
+                         ("ensaio3_funcao_de_comando", comando), ("ensaio3_comparacao_extensores", comparacao)):
         tabela.to_csv(os.path.join(PASTA_SAIDA, f"{nome}.csv"), index=False, sep=";", decimal=",")
-    return {"estatisticas": estat, "comando": comando}
+    return {"estatisticas": estat, "estatisticas_novo": estat_novo, "comando": comando,
+            "comparacao": comparacao}
 
 
 

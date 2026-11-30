@@ -16,7 +16,7 @@ Cada rotina corresponde a um apêndice do TCC, que descreve o ambiente, as entra
 | `python/malha_3_gravidade_engrenagens.py` | F (rotina 3) | Tensão nas engrenagens com e sem gravidade |
 | `python/ensaio1_trajetorias.py` | G | Ensaio 1: ângulo da junta, curva desejada, sobressinal e tempo de acomodação |
 | `python/ensaio2_mapa_angular.py` | H | Ensaio 2: mapa angular, cinemática direta e erro de posição |
-| `python/ensaio3_funcao_comando.py` | I | Ensaio 3: estatísticas das marcações e funções de comando de cada unidade |
+| `python/ensaio3_funcao_comando.py` | I | Ensaio 3: estatísticas das marcações, funções de comando de cada unidade e comparação entre o braço de fábrica e o extensor novo |
 
 ## Como usar
 
