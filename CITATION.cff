@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "Se usar estas rotinas, cite como abaixo."
+message: "Se usar estas rotinas, cite-as como abaixo."
 title: "BancadaDidatica_Carlos: rotinas em Arduino e em Python da bancada didática do manipulador planar flexível"
 type: software
 authors:
-  - family-names: "Santos Júnior"
-    given-names: "Carlos José de Lima dos"
+  - family-names: "José"
+    given-names: "Carlos"
     affiliation: "Universidade Federal de Pernambuco"
 repository-code: "https://github.com/carlosjljr/BancadaDidatica_Carlos"
 date-released: "2026-11-28"
